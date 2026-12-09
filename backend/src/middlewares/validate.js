@@ -1,16 +1,15 @@
-import AppError from "../utils/AppError.js";
+import AppError from "../utils/AppError.js"
 
-const validate = (schema) => {
-  return (req, res, next) => {
-    const { error, value } = schema.validate(req.body);
+const validate = (schema, source = "body") => {
+    return (req, res, next) => {
+        const { error, value } = schema.validate(req[source])
 
-    if (error) {
-      return next(new AppError(error.message, 400));
+        if (error) {
+            return next(new AppError(error.message, 400))
+        }
+
+        req.validated = value
+        next()
     }
-
-    req.body = value;
-    next();
-  };
-};
-
+}
 export default validate;
