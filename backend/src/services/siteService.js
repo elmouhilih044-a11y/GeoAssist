@@ -25,29 +25,31 @@ export const updateSite = async (id, clientId, data) => {
         _id: id,
         clientId
     })
-
     if (!site) {
-        throw new AppError("Site introuvable", 404)
+        throw new AppError("Site introuvable", 404);
     }
 
-    const hasIntervention = await interventionRepository.exists({
-        siteId: id
-    })
+    if (data.location !== undefined || data.sectorId !== undefined) {
 
-    if (hasIntervention && (data.location !== undefined ||
-        data.sectorId !== undefined)) {
-        throw new AppError("Le secteur et la localisation sont figés", 409)
-    }
-
-    if (data.sectorId !== undefined) {
-        const secteur = await secteurRepository.findById(data.sectorId)
-
-        if (!secteur || !secteur.isActive) {
-            throw new AppError("Secteur invalide ou inactif", 400)
+        const hasIntervention = await interventionRepository.exists({
+            siteId: id
+        })
+        if (hasIntervention) {
+            throw new AppError(
+                "Le secteur et la localisation sont figés", 409
+            )
         }
     }
 
-    Object.assign(site, data)
+    if (data.sectorId !== undefined) {
+        const secteur = await secteurRepository.findById(data.sectorId);
 
-    return siteRepository.save(site)
+        if (!secteur || !secteur.isActive) {
+            throw new AppError("Secteur invalide ou inactif", 400);
+        }
+    }
+
+    Object.assign(site, data);
+
+    return siteRepository.save(site);
 }
