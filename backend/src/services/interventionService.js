@@ -45,6 +45,7 @@ export const createIntervention = async (clientId, data) => {
         ]
     })
 }
+
 export const getInterventions = async (user, query) => {
     const filter = {}
 
@@ -64,7 +65,6 @@ export const getInterventions = async (user, query) => {
 
     return interventionRepository.findAll(filter)
 }
-
 
 export const getInterventionById = async (id, user) => {
     const filter = { _id: id }
@@ -87,7 +87,10 @@ export const getInterventionById = async (id, user) => {
 export const getNearbyInterventions = async (technicien, rayon) => {
     await checkEligibility(technicien)
 
-    return interventionRepository.findNearby(technicien.location.coordinates,rayon)
+    return interventionRepository.findNearby(
+        technicien.location.coordinates,
+        rayon
+    )
 }
 
 export const takeCharge = async (id, technicien, rayon) => {
@@ -150,7 +153,10 @@ export const takeCharge = async (id, technicien, rayon) => {
 }
 
 export const updateStatus = async (id, technicianId, status) => {
-    const intervention = await interventionRepository.findOne({_id: id,technicianId})
+    const intervention = await interventionRepository.findOne({
+        _id: id,
+        technicianId
+    })
 
     if (!intervention) {
         throw new AppError("Intervention introuvable", 404)
@@ -235,7 +241,7 @@ export const addNote = async (id, user, text) => {
                     notes: {
                         text,
                         authorId: user._id,
-                        date: new Date()
+                        createdAt: new Date()
                     }
                 }
             }
